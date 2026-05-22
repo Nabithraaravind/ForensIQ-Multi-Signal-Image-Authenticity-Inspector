@@ -1,0 +1,12 @@
+.env
+backend/data/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.forensiq_state/
+node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db
+*.log
