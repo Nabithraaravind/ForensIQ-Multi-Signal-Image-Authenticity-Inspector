@@ -16,6 +16,9 @@ SECRET_KEY = os.getenv("JWT_SECRET_KEY", "forensiq-dev-secret-change-in-producti
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
+VALID_ROLES = frozenset({"student", "investigator", "journalist", "citizen"})
+DEFAULT_ROLE = "investigator"
+
 
 def _load_users() -> dict:
     if not USERS_FILE.exists():
@@ -44,10 +47,13 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def register_user(email: str, password: str, name: str = "") -> dict:
+def register_user(email: str, password: str, name: str = "", role: str = DEFAULT_ROLE) -> dict:
     email = email.strip().lower()
     if len(password) < 6:
         raise ValueError("Password must be at least 6 characters")
+    role = (role or DEFAULT_ROLE).strip().lower()
+    if role not in VALID_ROLES:
+        raise ValueError(f"Invalid role. Choose one of: {', '.join(sorted(VALID_ROLES))}")
     users = _load_users()
     if email in users:
         raise ValueError("Email already registered")
@@ -56,7 +62,7 @@ def register_user(email: str, password: str, name: str = "") -> dict:
         "name": name.strip() or email.split("@")[0],
         "password_hash": hash_password(password),
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "role": "investigator",
+        "role": role,
     }
     users[email] = user
     _save_users(users)

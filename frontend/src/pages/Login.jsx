@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { getHomePath } from '../config/personas';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,8 +19,9 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      const user = await login(email, password);
+      const dest = from && from !== '/login' && from !== '/signup' ? from : getHomePath(user.role);
+      navigate(dest, { replace: true });
     } catch (err) {
       const d = err.response?.data?.detail;
       setError(typeof d === 'string' ? d : 'Login failed');
@@ -30,10 +32,12 @@ export default function Login() {
 
   return (
     <div className="max-w-md mx-auto mt-8">
-      <div className="glass p-8 glow-cyan">
+      <div className="glass auth-card p-8 glow-cyan">
         <div className="text-center mb-8">
           <div className="font-display text-3xl text-[var(--cyan)] tracking-widest">⬡ FORENSIQ</div>
-          <p className="font-mono text-xs mt-2" style={{ color: 'var(--muted)' }}>SECURE ACCESS · COMMAND CENTER</p>
+          <p className="font-mono text-xs mt-2" style={{ color: 'var(--muted)' }}>
+            Sign in — your workspace matches your profile
+          </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -44,7 +48,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full glass px-4 py-3 font-mono text-sm bg-transparent border border-white/15 rounded-lg text-white"
-              placeholder="investigator@agency.gov"
+              placeholder="you@university.edu"
             />
           </div>
           <div>
@@ -55,7 +59,6 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full glass px-4 py-3 font-mono text-sm bg-transparent border border-white/15 rounded-lg text-white"
-              placeholder="••••••••"
             />
           </div>
           {error && <p className="text-[var(--red)] font-mono text-xs">{error}</p>}
@@ -64,8 +67,9 @@ export default function Login() {
           </button>
         </form>
         <p className="text-center mt-6 font-mono text-xs" style={{ color: 'var(--muted)' }}>
-          No account?{' '}
-          <Link to="/signup" className="text-[var(--cyan)] hover:underline">Create investigator profile</Link>
+          <Link to="/demo" className="text-[var(--amber)] hover:underline">Try free demo</Link>
+          {' · '}
+          <Link to="/signup" className="text-[var(--cyan)] hover:underline">Create account</Link>
         </p>
       </div>
     </div>

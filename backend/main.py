@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from routers import analyze, auth, chat, explain, health, report
+from routers import analyze, auth, chat, demo, dip, explain, health, report
 
 load_dotenv()
 
@@ -36,6 +36,8 @@ app.include_router(analyze.router, prefix="/api", tags=["analyze"])
 app.include_router(explain.router, prefix="/api", tags=["explain"])
 app.include_router(chat.router, prefix="/api", tags=["chat"])
 app.include_router(report.router, prefix="/api", tags=["report"])
+app.include_router(dip.router, prefix="/api", tags=["dip"])
+app.include_router(demo.router, prefix="/api", tags=["demo"])
 
 
 def _frontend_ready() -> bool:
@@ -65,7 +67,24 @@ def root():
 
 
 # React Router paths — same index.html for all
-for _path in ("/login", "/signup", "/batch", "/compare", "/history", "/assistant"):
+for _path in (
+    "/login",
+    "/signup",
+    "/batch",
+    "/compare",
+    "/history",
+    "/assistant",
+    "/dip",
+    "/dip/fundamentals",
+    "/dip/enhancement",
+    "/dip/segmentation",
+    "/dip/morphology",
+    "/dip/compression",
+    "/demo",
+    "/dashboard",
+    "/quick",
+    "/analyze",
+):
     app.add_api_route(_path, _serve_index, methods=["GET"])
 
 

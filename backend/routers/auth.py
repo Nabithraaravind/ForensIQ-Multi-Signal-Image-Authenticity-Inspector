@@ -12,6 +12,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     name: str = ""
+    role: str = "investigator"
 
 
 class LoginRequest(BaseModel):
@@ -58,7 +59,7 @@ def get_optional_user(
 @router.post("/auth/register", response_model=AuthResponse)
 def register(req: RegisterRequest):
     try:
-        user = auth_service.register_user(req.email, req.password, req.name)
+        user = auth_service.register_user(req.email, req.password, req.name, req.role)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     token = auth_service.create_access_token({

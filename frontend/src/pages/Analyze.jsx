@@ -5,6 +5,8 @@ import UploadZone from '../components/UploadZone';
 import ProgressLog from '../components/ProgressLog';
 import ModuleCard from '../components/ModuleCard';
 import VerdictPanel from '../components/VerdictPanel';
+import PlainVerdictCard from '../components/PlainVerdictCard';
+import { useAuth } from '../hooks/useAuth';
 import HeatmapViewer from '../components/HeatmapViewer';
 import { useHistory } from '../hooks/useHistory';
 
@@ -18,6 +20,8 @@ export default function Analyze({ onResult }) {
   const [tab, setTab] = useState('ela');
   const uploadRef = useRef(null);
   const { add } = useHistory();
+  const { user } = useAuth();
+  const showPlainFirst = user?.role === 'journalist' || user?.role === 'citizen';
 
   const runAnalysis = async () => {
     if (!file) return;
@@ -89,7 +93,11 @@ export default function Analyze({ onResult }) {
 
       {result && (
         <div className="space-y-6">
+          {showPlainFirst && <PlainVerdictCard plain={result.plain_verdict} />}
           <VerdictPanel result={result} />
+          {!showPlainFirst && result.plain_verdict && (
+            <PlainVerdictCard plain={result.plain_verdict} compact />
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {['ela', 'exif', 'fft', 'noise'].map((id) => (

@@ -54,8 +54,8 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const register = useCallback(async (email, password, name) => {
-    const { data } = await api.post('/auth/register', { email, password, name });
+  const register = useCallback(async (email, password, name, role = 'investigator') => {
+    const { data } = await api.post('/auth/register', { email, password, name, role });
     localStorage.setItem(TOKEN_KEY, data.access_token);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     api.defaults.headers.common.Authorization = `Bearer ${data.access_token}`;

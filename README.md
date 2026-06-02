@@ -60,11 +60,25 @@ copy .env.example .env
 
 Without keys, the assistant uses an offline rule-based forensic FAQ.
 
+## User personas (sign-up)
+
+Choose your profile at registration — navigation and home screen adapt automatically:
+
+| Role | Best for | Home |
+|------|----------|------|
+| **Student** | CS3406 / DIP labs | DIP Lab |
+| **Forensic Analyst** | Full investigation suite | Analyze |
+| **Journalist** | Fact-checking, exports | Verify + plain verdict |
+| **General Public** | “Is this photo real?” | Quick Check |
+
+**Guest demo:** `/demo` — no account (10 analyses/hour per IP).
+
 ## Authentication
 
-- `POST /api/auth/register` — create investigator profile (email + password)
+- `POST /api/auth/register` — `{ email, password, name, role }` where `role` is `student` | `investigator` | `journalist` | `citizen`
 - `POST /api/auth/login` — returns JWT bearer token (24h)
 - `GET /api/auth/me` — current user (requires `Authorization: Bearer <token>`)
+- `POST /api/demo/analyze` — guest analysis (no auth)
 
 Set `JWT_SECRET_KEY` in `backend/.env` for production.
 
@@ -74,7 +88,24 @@ Set `JWT_SECRET_KEY` in `backend/.env` for production.
 - **Batch** — Up to 20 images, ranked table, ZIP export
 - **Compare** — Reference vs suspect, radar chart, metadata diff
 - **History** — localStorage investigation timeline
+- **DIP Lab** — CS3406 syllabus-aligned labs (Units I–V, CO1–CO5)
 - **Assistant** — Forensic Q&A with last-analysis context
+
+## CS3406 — Digital Image Processing (DIP Lab)
+
+Interactive labs at **/dip** map directly to the course syllabus:
+
+| Unit | CO | Topics implemented |
+|------|-----|-------------------|
+| I — Fundamentals | CO1 | RGB/HSV channels, image info, 2D DFT, 2D DCT |
+| II — Enhancement | CO2 | Histogram equalization, Gaussian/Laplacian, Ideal/Butterworth/Gaussian frequency filters, homomorphic |
+| III — Segmentation | CO3 | Canny, Sobel, Hough lines, Otsu threshold, watershed |
+| IV — Morphology | CO4 | Erosion, dilation, opening, closing |
+| V — Compression | CO5 | Huffman, RLE, JPEG quality sweep |
+
+**Forensic link:** Analyze uses the same theory (DFT in FFT module, morphology in localization, JPEG/ELA in compression module).
+
+API: `GET /api/dip/catalog`, `POST /api/dip/{fundamentals|enhancement|segmentation|morphology|compression}`
 
 ## Keyboard Shortcuts
 

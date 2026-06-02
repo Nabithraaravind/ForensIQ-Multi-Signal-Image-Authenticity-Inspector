@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from services.encode import bgr_to_base64_png
 from services.explain_rules import rule_based_explanation
+from services.plain_verdict import plain_verdict
 from services.fingerprint import compute_fingerprint
 from services.fusion import AnalysisResult, run_full_analysis, score_to_status
 from services.fusion import run_full_analysis as _run
@@ -66,6 +67,7 @@ def _to_response(result: AnalysisResult, fp, filename: str, explanation: str, im
         },
         "all_findings": result.all_findings,
         "explanation": explanation,
+        "plain_verdict": plain_verdict(result),
         "_raw": result,
         "_fingerprint": fp,
         "_bytes": image_bytes,

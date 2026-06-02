@@ -17,13 +17,21 @@ api.interceptors.response.use(
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       delete api.defaults.headers.common.Authorization;
-      if (!window.location.pathname.startsWith('/login')) {
+      const publicPaths = ['/login', '/signup', '/demo'];
+      if (!publicPaths.some((p) => window.location.pathname.startsWith(p))) {
         window.location.assign('/login');
       }
     }
     return Promise.reject(err);
   }
 );
+
+export async function demoAnalyze(file) {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await api.post('/demo/analyze', form);
+  return data;
+}
 
 export async function analyzeImage(file) {
   const form = new FormData();
